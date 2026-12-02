@@ -1,0 +1,351 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[letterpaper,left=0.625in,right=0.625in,top=0.75in,bottom=1in,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=.92]{helvet}
+\usepackage{courier}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{graphicx,booktabs,array,url,xcolor,amsmath,enumitem,microtype}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric,fit,backgrounds}
+\usepackage{listings}
+\usepackage{titlesec,caption,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{rm}
+\definecolor{teal}{HTML}{0B3C49}\definecolor{amber}{HTML}{F2A541}\definecolor{ink}{HTML}{22313F}\definecolor{mist}{HTML}{5F7381}
+% ---- estilo IEEE (conferencia) ----
+\setlength{\columnsep}{0.25in}\setlength{\parindent}{0.15in}\setlength{\parskip}{0pt}
+\titleformat{\section}[block]{\centering\small}{\thesection.}{0.5em}{\MakeUppercase}
+\titleformat{name=\section,numberless}[block]{\centering\small}{}{0pt}{\MakeUppercase}
+\titlespacing*{\section}{0pt}{10pt plus 2pt}{5pt}
+\titleformat{\subsection}[hang]{\itshape\normalsize}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{7pt plus 2pt}{3pt}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\renewcommand{\thetable}{\Roman{table}}
+\captionsetup{font=footnotesize,labelfont=footnotesize,skip=4pt}
+\captionsetup[figure]{labelsep=period,justification=justified,singlelinecheck=true}
+\captionsetup[table]{labelsep=newline,justification=centering,position=above}
+\AtBeginDocument{\renewcommand\tablename{TABLA}\renewcommand\figurename{Fig.}\renewcommand\refname{Referencias}\renewcommand\abstractname{Resumen}}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize Compiladores · Actividad Integradora Final}\fancyfoot[R]{\footnotesize\thepage}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[L]{\footnotesize Compiladores · Actividad Integradora Final}\fancyfoot[R]{\footnotesize\thepage}}
+\renewcommand{\_}{\textunderscore\hskip0pt\relax}
+\lstset{basicstyle=\ttfamily\scriptsize,frame=single,rulecolor=\color{mist},breaklines=true,columns=fixed,
+ xleftmargin=0pt,aboveskip=4pt,belowskip=2pt,extendedchars=true,
+ literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+ {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {ü}{{\"u}}1}
+\lstdefinestyle{codigo}{columns=fixed,basicstyle=\ttfamily\fontsize{5.2}{6}\selectfont,numbers=left,numberstyle=\tiny\color{mist},numbersep=3pt,frame=none,xleftmargin=9pt,breaklines=true,breakindent=0pt,aboveskip=2pt,belowskip=0pt}
+% ---- bloque de título IEEE ----
+\newcommand{\ieeetitle}[3]{\twocolumn[\begin{center}{\fontsize{20}{24}\selectfont #1\par}\vskip 10pt {\normalsize #2\par}\vskip 2pt {\small\itshape #3\par}\end{center}\vskip 8pt]}
+\newcommand{\ieeeabstract}[2]{\noindent{\small\bfseries\itshape\abstractname---}{\small\bfseries #1}\par\vskip 4pt\noindent{\small\bfseries\itshape Palabras clave---}{\small\bfseries #2}\par\vskip 6pt}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  % banda superior
+  \fill[teal] (current page.north west) rectangle ($(current page.north east)+(0,-8.4cm)$);
+  \fill[amber] ($(current page.north west)+(0,-8.4cm)$) rectangle ($(current page.north east)+(0,-8.75cm)$);
+  \node[anchor=north west,text=white,font=\sffamily\small\bfseries,inner sep=0pt] at ($(current page.north west)+(2.2cm,-1.6cm)$) {UNIVERSIDAD DE GUADALAJARA \;·\; CUCEI};
+  \node[anchor=north west,text=white!75,font=\sffamily\footnotesize,inner sep=0pt] at ($(current page.north west)+(2.2cm,-2.25cm)$) {Ingeniería en Computación \;·\; Compiladores};
+  \node[anchor=north west,text=white,font=\sffamily\fontsize{58}{60}\selectfont\bfseries,inner sep=0pt] at ($(current page.north west)+(2.1cm,-3.4cm)$) {SlimC};
+  \node[anchor=north west,text=white,font=\sffamily\large,inner sep=0pt,align=left] at ($(current page.north west)+(2.2cm,-5.9cm)$) {Analizador léxico, sintáctico y semántico\\para un subconjunto de C con Flex y Bison};
+  \node[anchor=north east,text=amber,font=\sffamily\scriptsize\bfseries,inner sep=0pt] at ($(current page.north east)+(-2.2cm,-1.6cm)$) {ACTIVIDAD INTEGRADORA FINAL};
+  % pipeline
+  \begin{scope}[shift={($(current page.north west)+(2.2cm,-11.2cm)$)},font=\sffamily\scriptsize,>=Stealth]
+    \node[draw=teal,thick,rounded corners=3pt,minimum width=2.3cm,minimum height=0.9cm,text=ink] (f) at (0,0) {Programa .c};
+    \node[draw=teal,fill=teal,rounded corners=3pt,minimum width=2.3cm,minimum height=0.9cm,text=white] (l) at (3.5,0) {Léxico};
+    \node[draw=teal,fill=teal,rounded corners=3pt,minimum width=2.3cm,minimum height=0.9cm,text=white] (s) at (7,0) {Sintáctico};
+    \node[draw=amber,fill=amber,rounded corners=3pt,minimum width=2.3cm,minimum height=0.9cm,text=ink] (m) at (10.5,0) {Semántico};
+    \node[draw=teal,thick,rounded corners=3pt,minimum width=1.6cm,minimum height=0.9cm,text=ink] (a) at (13.6,0) {ACCEPT};
+    \draw[->,thick,teal] (f)--(l);\draw[->,thick,teal] (l)--(s);\draw[->,thick,teal] (s)--(m);\draw[->,thick,teal] (m)--(a);
+    \node[text=mist,font=\sffamily\tiny] at (1.75,-0.8) {tokens};
+    \node[text=mist,font=\sffamily\tiny] at (5.25,-0.8) {árbol de reglas};
+    \node[text=mist,font=\sffamily\tiny] at (8.75,-0.8) {tabla de símbolos};
+  \end{scope}
+  % datos
+  \fill[amber] ($(current page.north west)+(2.2cm,-14.3cm)$) rectangle ++(0.09cm,-7.9cm);
+  \node[anchor=north west,inner sep=0pt,align=left,text width=14cm,text=ink] at ($(current page.north west)+(2.7cm,-14.3cm)$) {%
+    {\sffamily\scriptsize\color{mist}\bfseries ACTIVIDAD}\\[-1pt]{\large Integradora Final: SlimC Compiler}\\[7pt]
+    {\sffamily\scriptsize\color{mist}\bfseries INTEGRANTE}\\[-1pt]{\large González Martínez Alondra Goretti}\\[-1pt]{\normalsize Matrícula 218534681}\\[7pt]
+    {\sffamily\scriptsize\color{mist}\bfseries PROFESOR}\\[-1pt]{\large José Antonio Avina Méndez}\\[7pt]
+    {\sffamily\scriptsize\color{mist}\bfseries MATERIA}\\[-1pt]{\large Compiladores}\\[7pt]
+    {\sffamily\scriptsize\color{mist}\bfseries FECHA}\\[-1pt]{\large Noviembre de 2026}};
+  \draw[teal,thick] ($(current page.south west)+(2.2cm,2.6cm)$) -- ($(current page.south east)+(-2.2cm,2.6cm)$);
+  \node[anchor=north west,inner sep=0pt,text=mist,font=\sffamily\scriptsize,align=left] at ($(current page.south west)+(2.2cm,2.4cm)$) {Universidad de Guadalajara \;·\; Centro Universitario de Ciencias Exactas e Ingenierías\\Departamento de Innovación Basada en la Información y el Conocimiento};
+  \node[anchor=north east,inner sep=0pt,text=teal,font=\sffamily\scriptsize\bfseries] at ($(current page.south east)+(-2.2cm,2.4cm)$) {INFORME TÉCNICO · FORMATO IEEE};
+\end{tikzpicture}
+\end{titlepage}
+\ieeetitle{SlimC: Analizador Léxico, Sintáctico y Semántico para un Subconjunto de C con Flex y Bison}{González Martínez Alondra Goretti\\ 218534681}{Ingeniería en Computación\\ CUCEI, Universidad de Guadalajara}
+\ieeeabstract{Este trabajo presenta el diseño, la implementación y la evaluación de SlimC, un \emph{front-end} ligero para un subconjunto de C que recibe un programa fuente, reconoce sus tokens, valida su estructura y verifica reglas semánticas con una tabla de símbolos con ámbitos. Se desarrolló con Flex y Bison, con módulos de tabla de símbolos y de semántica escritos en C, y con una versión equivalente de descenso recursivo que sirve de referencia, además de una interfaz local en el navegador. La versión de referencia acepta el programa válido de la actividad y detecta, en las líneas exactas, los siete errores semánticos del programa con errores, sin detenerse en el primero; la gramática de Bison se verificó con un generador LALR(1) propio, que no halló conflictos en 142 estados. De los 31 requisitos del documento de la actividad, 28 se consideran cumplidos, 2 parciales y 1 pendiente. Falta confirmar la compilación real con Flex y Bison y subir los entregables al repositorio.}{compiladores, análisis léxico, análisis sintáctico, análisis semántico, tabla de símbolos, Flex, Bison.}
+
+\section{Introducción}
+\subsection{Problema seleccionado y justificación}
+Un compilador no solo debe aceptar o rechazar un programa: debe explicar qué está mal y dónde, y seguir analizando para reportar todos los errores en una sola ejecución. Los errores léxicos (un carácter inválido) y los sintácticos (una estructura mal formada) se detectan con la forma del texto, pero otros no: usar una variable que no existe, llamar a una función con el número equivocado de argumentos o asignar un valor a una constante exigen conocer los nombres declarados y sus tipos. Este proyecto implementa las tres primeras fases de un compilador para un subconjunto de C, el \emph{front-end}, y responde a la Actividad Integradora Final del curso de Compiladores, que pide extender con Flex y Bison el analizador visto en clase hasta cubrir el análisis semántico \cite{avina}.
+
+\subsection{Relación con el curso}
+El sistema aplica los temas centrales de la materia, todos presentes en el código y no solo descritos:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
+\item Especificación léxica con expresiones regulares y Flex.
+\item Gramáticas libres de contexto y análisis LALR(1) con Bison, con precedencia de operadores.
+\item Recuperación de errores con el token \texttt{error} y \texttt{yyerrok}.
+\item Tabla de símbolos con ámbitos anidados.
+\item Análisis semántico: tipos, aridad, constantes, condiciones y retorno.
+\end{itemize}
+
+\subsection{Objetivos}
+\textbf{Objetivo general.} Diseñar, implementar y evaluar un analizador léxico, sintáctico y semántico para un subconjunto de C que reporte múltiples errores con su línea y una descripción clara.
+
+\noindent\textbf{Objetivos específicos.}
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
+\item Ampliar el léxico con flotantes, cadenas, operadores relacionales y lógicos, y comentarios.
+\item Ampliar la gramática con constantes tipadas, \texttt{if/else} y \texttt{while}.
+\item Implementar una tabla de símbolos con ámbitos y las verificaciones semánticas exigidas.
+\item Verificar el resultado con los programas \texttt{correcto.c} y \texttt{errores.c} de la actividad.
+\end{itemize}
+
+\section{Marco técnico}
+\subsection{Fases del \emph{front-end}}
+El análisis léxico convierte el texto en tokens; el sintáctico comprueba que la secuencia de tokens siga una gramática; el semántico verifica propiedades que la gramática no puede expresar, como la declaración previa de los nombres y la compatibilidad de tipos \cite{aho06}. Cada fase entrega su resultado a la siguiente y todas reportan errores con el número de línea.
+
+\subsection{Análisis léxico y Flex}
+Flex genera una función \texttt{yylex()} a partir de reglas de la forma \emph{patrón, acción}. Elige la coincidencia más larga y, en empates, la regla escrita primero \cite{levine09,flex}. Esto permite que \texttt{int} sea palabra reservada y \texttt{integer} un identificador. Con \texttt{\%option yylineno}, Flex cuenta los saltos de línea de todo texto que reconoce, incluidos los comentarios.
+
+\subsection{Análisis sintáctico LALR(1) y Bison}
+Bison construye un analizador ascendente LALR(1) a partir de la gramática \cite{bison,dp82}. Declara la precedencia de los operadores con \texttt{\%left} y \texttt{\%right}, tipifica los valores semánticos con \texttt{\%union} y permite acciones en medio de una regla (\emph{mid-rule}), que SlimC usa para abrir ámbitos. Cuando un símbolo no encaja, Bison llama a \texttt{yyerror}; el token especial \texttt{error} y la macro \texttt{yyerrok} permiten descartar tokens hasta un punto seguro y continuar.
+
+\subsection{Tabla de símbolos y ámbitos}
+Una tabla de símbolos asocia cada nombre con sus atributos. Los ámbitos se organizan en una pila: al entrar a una función o bloque se apila uno nuevo y al salir se desapila; la búsqueda considera solo los ámbitos abiertos, de modo que una declaración interna oculta a una externa \cite{aho06}.
+
+\subsection{Recuperación de errores}
+En el modo pánico, tras un error el analizador descarta tokens hasta un delimitador (\texttt{;} o \texttt{\}}) y reanuda. SlimC lo combina con reglas específicas para errores frecuentes y con un tipo especial de error semántico que evita reportes en cascada.
+
+\section{Diseño del sistema}
+\subsection{Arquitectura}
+La Fig.~\ref{fig:arq} muestra el flujo. El programa fuente pasa por el análisis léxico y el sintáctico; las acciones de la gramática llaman al módulo semántico, que consulta y modifica la tabla de símbolos. Al terminar se imprime la tabla y el resumen de errores.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\sffamily\tiny,>=Stealth,box/.style={draw,rounded corners=1.5pt,minimum height=6.5mm,minimum width=13mm,align=center,inner sep=1pt}]
+\node[box] (src) {Programa\\fuente};
+\node[box,right=3mm of src] (lex) {Análisis\\léxico};
+\node[box,right=3mm of lex] (par) {Análisis\\sintáctico};
+\node[box,right=3mm of par] (res) {Resultado};
+\node[box,below=6mm of par] (sem) {Semántica};
+\node[box,below=6mm of res] (ts) {Tabla de\\símbolos};
+\draw[->] (src)--(lex);\draw[->] (lex)--node[above,font=\sffamily\fontsize{4.5}{5}\selectfont]{tokens}(par);\draw[->] (par)--(res);
+\draw[->] (par)--(sem);\draw[<->] (sem)--(ts);\draw[->] (ts)--(res);
+\end{tikzpicture}
+\caption{Arquitectura de SlimC. Flex y Bison implementan las dos primeras fases; \texttt{semantica.c} y \texttt{tabla\_simbolos.c} son compartidos.}\label{fig:arq}
+\end{figure}
+
+\subsection{Componentes}
+La TABLA~\ref{tab:comp} resume los componentes del sistema y la técnica de cada uno.
+
+\begin{table}[t]
+\caption{\MakeUppercase{Componentes del sistema}}\label{tab:comp}
+\centering\footnotesize
+\begin{tabular}{@{}p{22mm}p{37mm}p{20mm}@{}}
+\toprule
+\textbf{Componente} & \textbf{Función} & \textbf{Técnica}\\
+\midrule
+\texttt{lexer.l} & Tokens, literales, comentarios & Flex\\
+\texttt{parser.y} & Gramática y errores & Bison, LALR(1)\\
+\texttt{tabla\_simbolos.c} & Símbolos y ámbitos & Lista y pila\\
+\texttt{semantica.c} & Reglas semánticas & Funciones en C\\
+\texttt{slimc\_manual.c} & Versión de referencia & Descenso recursivo\\
+\texttt{interfaz/} & Ejecución por botones & Python, HTML\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Flujo de análisis de un programa}
+(1) Flex entrega un token con su línea; (2) Bison lo consume y, al reducir una regla, ejecuta su acción; (3) la acción llama a una función de \texttt{semantica.c}; (4) esta consulta la tabla (por ejemplo, busca el nombre usado) y reporta el error si procede; (5) las declaraciones insertan símbolos y las funciones y bloques abren y cierran ámbitos; (6) al terminar, \texttt{sem\_resumen} imprime la tabla y los tres conteos.
+
+\subsection{Estructuras de datos}
+\begin{table}[t]
+\caption{\MakeUppercase{Atributos de cada símbolo}}\label{tab:sym}
+\centering\footnotesize
+\begin{tabular}{@{}p{20mm}p{57mm}@{}}
+\toprule
+\textbf{Atributo} & \textbf{Contenido}\\
+\midrule
+Nombre y clase & Variable, constante, macro, función o parámetro\\
+Tipo & \texttt{int}, \texttt{double} o cadena; en funciones, tipo de retorno\\
+Aridad y parámetros & Solo en funciones: número y tipo de cada parámetro\\
+Constante & Bandera para \texttt{const} y macros\\
+Ámbito y línea & Nombre del ámbito donde se declaró y línea\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Fig.~\ref{fig:amb} muestra los ámbitos que crea \texttt{correcto.c}. Los símbolos no se borran al cerrar su ámbito, de modo que la tabla final se imprime completa con el nombre de cada uno.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\sffamily\tiny,>=Stealth,n/.style={draw,rounded corners=1.5pt,align=center,inner sep=2pt,minimum width=12mm}]
+\node[n,fill=teal!12] (g) at (3.7,2.5) {\textbf{global}\\LIMITE BASE calcular\\promedio main};
+\node[n] (c) at (0.8,1.0) {\textbf{calcular}\\a b suma};
+\node[n] (p) at (3.0,1.0) {\textbf{promedio}\\a b};
+\node[n] (m) at (5.6,1.0) {\textbf{main}\\x total media};
+\node[n] (b1) at (4.2,-0.4) {\textbf{bloque1}\\if};
+\node[n] (b2) at (5.6,-0.4) {\textbf{bloque2}\\else};
+\node[n] (b3) at (7.0,-0.4) {\textbf{bloque3}\\while};
+\draw[->] (g)--(c);\draw[->] (g)--(p);\draw[->] (g)--(m);\draw[->] (m)--(b1);\draw[->] (m)--(b2);\draw[->] (m)--(b3);
+\end{tikzpicture}
+\caption{Ámbitos y símbolos de \texttt{correcto.c}.}\label{fig:amb}
+\end{figure}
+
+\subsection{Reglas semánticas}
+\begin{table}[t]
+\caption{\MakeUppercase{Verificaciones semánticas}}\label{tab:reglas}
+\centering\footnotesize
+\begin{tabular}{@{}p{37mm}p{40mm}@{}}
+\toprule
+\textbf{Verificación} & \textbf{Función}\\
+\midrule
+Nombre no declarado o fuera de ámbito & \texttt{sem\_usar\_variable}\\
+Aridad y tipo de argumentos & \texttt{sem\_llamada}\\
+Asignación a constante o macro; tipos & \texttt{sem\_asignar}\\
+Redeclaración & \texttt{sem\_declarar\_variable}, \texttt{sem\_iniciar\_funcion}, \texttt{sem\_definir\_macro}\\
+Inicialización de constantes & \texttt{sem\_definir\_constante}\\
+Condiciones \texttt{if} y \texttt{while} & \texttt{sem\_condicion\_inicio} y \texttt{sem\_condicion\_fin}\\
+Tipo de retorno & \texttt{sem\_retorno}\\
+Existencia de \texttt{main} & \texttt{sem\_fin\_programa}\\
+\bottomrule
+\end{tabular}
+\end{table}
+Un \texttt{int} es aceptable donde se espera un \texttt{double}, pero no al revés. Dentro de la condición de un \texttt{if} o \texttt{while}, una variable no declarada se reporta con un mensaje que nombra la sentencia.
+
+\subsection{Problemas potenciales y soluciones}
+La TABLA~\ref{tab:prob} reúne los problemas encontrados durante el desarrollo y la solución adoptada en cada caso.
+
+\begin{table}[t]
+\caption{\MakeUppercase{Problemas potenciales y soluciones}}\label{tab:prob}
+\centering\footnotesize
+\begin{tabular}{@{}p{30mm}p{47mm}@{}}
+\toprule
+\textbf{Problema} & \textbf{Solución}\\
+\midrule
+Línea equivocada en un error, porque Bison ya leyó el siguiente token & El analizador léxico entrega la línea en el valor semántico del token\\
+\texttt{<} como operador y como librería & Condición de inicio exclusiva que solo reconoce \texttt{<archivo.h>} tras \texttt{\#include}\\
+\texttt{else} ambiguo & \texttt{if} y \texttt{while} exigen bloques con llaves\\
+Errores en cascada & Un tipo especial de error silencia los reportes derivados\\
+Ámbitos sin cerrar tras un error & \texttt{funcion: error '\}'} regresa al ámbito global\\
+Constante no modificable & Bandera \texttt{es\_const} en el símbolo\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Implementación}
+\subsection{Lenguaje y herramientas}
+C (GCC) con Flex 2.6.4 y Bison 3.8.2 sobre MSYS2 UCRT64 en Windows~11 y sobre Ubuntu~24.04. La interfaz local usa Python (\texttt{http.server}) y una página HTML con JavaScript. Las figuras de este documento se generaron con \TeX{}/TikZ y matplotlib.
+
+\subsection{Explicación del código}
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
+\item \texttt{lexer.l} (70 líneas): reglas de tokens; condición \texttt{INCL} para librerías.
+\item \texttt{parser.y} (274 líneas): gramática, precedencia, \texttt{\%union}, acciones y errores.
+\item \texttt{tabla\_simbolos.c} (120 líneas): lista de símbolos, pila de ámbitos e impresión.
+\item \texttt{semantica.c} (227 líneas): las verificaciones de la TABLA~\ref{tab:reglas}.
+\item \texttt{slimc\_manual.c} (332 líneas): descenso recursivo que llama a las mismas funciones.
+\item \texttt{servidor.py} e \texttt{index.html}: interfaz local con un botón por paso.
+\end{itemize}
+El código de \texttt{lexer.l}, \texttt{parser.y}, \texttt{semantica.c} y \texttt{tabla\_simbolos.c} está en los Apéndices B a E.
+
+\subsection{Capturas de ejecución}
+La salida del analizador para los tres programas de prueba se muestra en las Figs.~A1 a A3 (Apéndice A).
+
+\subsection{Pruebas}
+Se usan tres programas: \texttt{correcto.c} y \texttt{errores.c}, reconstruidos del documento de la actividad, y \texttt{errores\_extra.c}, con errores de los tres tipos. El \emph{script} \texttt{probar.sh} comprueba que \texttt{correcto.c} sea aceptado y que \texttt{errores.c} produzca exactamente los siete mensajes esperados. Además, se verificó la gramática con una revisión estática de tipos y símbolos y con un generador LALR(1) propio.
+
+\section{Evaluación y resultados}
+\subsection{Metodología y alcance}
+Los resultados se obtuvieron compilando la tabla de símbolos, el módulo semántico y la versión de referencia con GCC 13.3.0 sobre Ubuntu~24.04, sin avisos. \textbf{La compilación de \texttt{lexer.l} y \texttt{parser.y} con Flex y Bison no se había realizado al redactar este informe}, por lo que su verificación se limita a la revisión estática y al generador LALR(1). Como el documento de la actividad imprime \texttt{errores.c} sin líneas en blanco, el archivo se completó con líneas en blanco y un comentario para que los errores caigan en las líneas 3, 22, 23, 24, 25, 27 y 31 que el documento indica.
+
+\subsection{Casos exigidos por la actividad}
+\begin{table}[t]
+\caption{\MakeUppercase{Resultados con los casos exigidos}}\label{tab:casos}
+\centering\footnotesize
+\begin{tabular}{@{}p{16mm}p{18mm}p{30mm}p{10mm}@{}}
+\toprule
+\textbf{Programa} & \textbf{Esperado} & \textbf{Obtenido} & \textbf{Salida}\\
+\midrule
+\texttt{correcto.c} & \texttt{ACCEPT} & \texttt{ACCEPT}, 0 errores & 0\\
+\texttt{errores.c} & 7 errores semánticos & 7, en las líneas esperadas, sin extras & 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+En \texttt{errores.c} el análisis no se detiene: reporta la macro \texttt{LIMITE} redefinida (línea 3), la asignación a la constante \texttt{BASE} (22), la aridad de \texttt{calcular} (23), la variable \texttt{a} fuera de ámbito (24), el argumento \texttt{double} donde se espera \texttt{int} (25) y las variables no declaradas en las condiciones del \texttt{if} (27) y del \texttt{while} (31). La Fig.~A2 muestra la salida completa y su tabla de símbolos.
+
+\subsection{Prueba con errores de los tres tipos}
+\texttt{errores\_extra.c} produce nueve errores: 1 léxico (\texttt{@}, línea 12), 5 sintácticos (\texttt{\#define} sin identificador, número inesperado, declaración sin nombre, falta de \texttt{)} y de \texttt{;}) y 3 semánticos (un \texttt{double} asignado a \texttt{int}, la asignación a la constante \texttt{FACTOR} y un \texttt{return} de tipo \texttt{double} en \texttt{main}). El análisis continúa tras cada error.
+
+\subsection{Comparación con la línea base}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig/errores_por_tipo.pdf}
+\caption{Errores reportados por tipo: analizador previo frente a SlimC.}\label{fig:base}
+\end{figure}
+El analizador de la sesión de clase reportaba 19 errores sobre \texttt{correcto.c}, en lugar de aceptarlo, y 18 sobre \texttt{errores.c}, ninguno semántico (Fig.~\ref{fig:base}). SlimC acepta el primero y reporta exactamente los siete errores semánticos del segundo.
+
+\subsection{Verificación de la gramática}
+El generador LALR(1) construyó 235 estados LR(1), fusionados en 142 estados LALR, sin conflictos. Con la tabla obtenida, la gramática aceptó \texttt{correcto.c}, \texttt{errores.c}, una cadena \texttt{else if} y expresiones con operadores lógicos, y rechazó una declaración sin nombre y un \texttt{if} sin llaves.
+
+\subsection{Cumplimiento de requisitos}
+\begin{table}[t]
+\caption{\MakeUppercase{Cumplimiento de los 31 requisitos}}\label{tab:cumpl}
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Bloque} & \textbf{Cumplido} & \textbf{Parcial} & \textbf{Pendiente}\\
+\midrule
+Léxico (8) & 8 & 0 & 0\\
+Sintáctico (8) & 8 & 0 & 0\\
+Semántico (9) & 9 & 0 & 0\\
+Entregables (6) & 3 & 2 & 1\\
+\midrule
+\textbf{Total (31)} & \textbf{28} & \textbf{2} & \textbf{1}\\
+\bottomrule
+\end{tabular}
+\end{table}
+Son parciales \texttt{lexer.l} y \texttt{parser.y}, que falta compilar; es pendiente la subida de la carpeta \texttt{proyecto-finalslimc} al repositorio.
+
+\subsection{Limitaciones}
+\texttt{if} y \texttt{while} exigen llaves; no se incluyó \texttt{for}; solo existen \texttt{int}, \texttt{double} y cadenas (estas, únicamente como argumento de \texttt{printf} y \texttt{scanf}); no hay \texttt{void}, arreglos ni apuntadores. La recuperación de errores en Bison es más simple que en la versión de referencia, y los mensajes \emph{expecting} los arma Bison, por lo que pueden diferir. Los programas de prueba son reconstrucciones y sus números de línea deben confirmarse con los archivos originales.
+
+\section{Conclusiones}
+\textbf{Qué aprendimos.} Que la gramática por sí sola no basta: los errores más útiles para quien programa, como un nombre no declarado o una aridad incorrecta, solo se detectan con una tabla de símbolos. Que Bison ya lee el siguiente token cuando reduce una regla, por lo que la línea de un error debe viajar con el token. Que probar la lógica semántica con un programa de referencia permite avanzar sin depender de la herramienta.
+
+\textbf{Qué mejoraríamos.} Compilaríamos y probaríamos \texttt{lexer.l} y \texttt{parser.y} en el equipo final, agregaríamos \texttt{for}, \texttt{void} y arreglos, mejoraríamos la recuperación de errores fuera de los bloques y generaríamos código intermedio.
+
+\textbf{Qué aportó el análisis semántico.} Con 28 de 31 requisitos cumplidos, el sistema detecta en las líneas exactas los siete errores del caso de prueba y acepta el programa válido, y permite pasar de un analizador que solo valida la forma a uno que revisa el significado del programa.
+
+{\footnotesize
+\begin{thebibliography}{6}
+\bibitem{aho06} A. V. Aho, M. S. Lam, R. Sethi y J. D. Ullman, \emph{Compilers: Principles, Techniques, and Tools}, 2.ª ed. Boston, MA, EE. UU.: Addison-Wesley, 2006.
+\bibitem{levine09} J. Levine, \emph{Flex \& Bison}. Sebastopol, CA, EE. UU.: O'Reilly Media, 2009.
+\bibitem{bison} Free Software Foundation, ``GNU Bison manual.'' [En línea]. Disponible: \url{https://www.gnu.org/software/bison/manual/}
+\bibitem{flex} V. Paxson, W. Estes y J. Millaway, ``Lexical analysis with flex.'' [En línea]. Disponible: \url{https://github.com/westes/flex}
+\bibitem{dp82} F. DeRemer y T. Pennello, ``Efficient computation of LALR(1) look-ahead sets,'' \emph{ACM Trans. Program. Lang. Syst.}, vol. 4, n.º 4, pp. 615--649, 1982.
+\bibitem{avina} J. A. Avina Méndez, ``Compiladores,'' repositorio del curso, CUCEI, Universidad de Guadalajara, 2026. [En línea]. Disponible: \url{https://github.com/joseavinatecmm/compiladores}
+\end{thebibliography}}
+
+\clearpage
+\onecolumn
+\section*{Apéndice A. Capturas de ejecución}
+\begin{figure}[h]\centering\includegraphics[width=0.96\textwidth]{fig/consola_correcto.png}\caption*{Fig. A1. Salida de \texttt{./slimc\_manual correcto.c}: ACCEPT, tabla de símbolos y resumen (los emojis de la consola se sustituyeron por símbolos).}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.96\textwidth]{fig/consola_errores.png}\caption*{Fig. A2. Salida de \texttt{./slimc\_manual errores.c}: los siete errores semánticos esperados.}\end{figure}
+\clearpage
+\begin{figure}[h]\centering\includegraphics[width=0.96\textwidth]{fig/consola_extra.png}\caption*{Fig. A3. Salida de \texttt{./slimc\_manual errores\_extra.c}: errores léxicos, sintácticos y semánticos en una sola ejecución.}\end{figure}
+\twocolumn
+\section*{Apéndice B. Código de lexer.l}
+{\hyphenpenalty=0 \exhyphenpenalty=0 \tolerance=10000 \lstinputlisting[style=codigo]{lst/lexer.l}}
+\section*{Apéndice C. Código de parser.y}
+{\hyphenpenalty=0 \exhyphenpenalty=0 \tolerance=10000 \lstinputlisting[style=codigo]{lst/parser.y}}
+\section*{Apéndice D. Código de semantica.c}
+{\hyphenpenalty=0 \exhyphenpenalty=0 \tolerance=10000 \lstinputlisting[style=codigo]{lst/semantica.c}}
+\section*{Apéndice E. Código de tabla\_simbolos.c}
+{\hyphenpenalty=0 \exhyphenpenalty=0 \tolerance=10000 \lstinputlisting[style=codigo]{lst/tabla_simbolos.c}}
+
+\end{document}
